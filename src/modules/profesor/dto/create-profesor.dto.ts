@@ -1,9 +1,6 @@
 import {
-  ArrayNotEmpty,
-  IsArray,
   IsIn,
   IsInt,
-  IsNotEmpty,
   IsNumber,
   IsOptional,
   IsPositive,
@@ -19,9 +16,10 @@ export class CreateProfesorDto {
   @IsPositive({ message: 'El userId tiene que ser mayor a 0' })
   userId: number;
 
-  @IsString({ message: 'La materia tiene que ser un texto' })
-  @IsNotEmpty({ message: 'La materia es obligatoria' })
-  materia: string;
+  // id de la materia que da (tiene que existir en la tabla Materia)
+  @IsInt({ message: 'El materiaId tiene que ser un número entero' })
+  @IsPositive({ message: 'El materiaId tiene que ser mayor a 0' })
+  materiaId: number;
 
   @IsIn(['primario', 'secundario', 'universitario', 'adultos'], {
     message:
@@ -33,13 +31,10 @@ export class CreateProfesorDto {
   @IsPositive({ message: 'El precio tiene que ser mayor a 0' })
   precio: number;
 
-  @IsArray({ message: 'Las modalidades tienen que enviarse como una lista' })
-  @ArrayNotEmpty({ message: 'Tenés que elegir al menos una modalidad' })
-  @IsIn(['Virtual', 'Presencial'], {
-    each: true,
-    message: 'Cada modalidad tiene que ser Virtual o Presencial',
+  @IsIn(['Virtual', 'Presencial', 'Ambas'], {
+    message: 'La modalidad tiene que ser Virtual, Presencial o Ambas',
   })
-  modalidades: Modalidad[];
+  modalidad: Modalidad;
 
   @IsOptional()
   @IsString({ message: 'La formación tiene que ser un texto' })

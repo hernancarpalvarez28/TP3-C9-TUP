@@ -9,8 +9,11 @@ import { esErrorDeDatoRepetido } from '../prisma/prisma-error.util.js';
 import { CreateProfesorDto } from './dto/create-profesor.dto.js';
 import { UpdateProfesorDto } from './dto/update-profesor.dto.js';
 
-// Junto con el perfil devolvemos los datos del usuario, pero sin el hash de la contraseña.
-const conUsuario = { user: { omit: { passwordHash: true } } } as const;
+// Junto con el perfil devolvemos su materia y los datos del usuario (sin el hash de la contraseña).
+const incluir = {
+  user: { omit: { passwordHash: true } },
+  materia: true,
+} as const;
 
 @Injectable()
 export class ProfesorService {
@@ -18,11 +21,12 @@ export class ProfesorService {
 
   async create(createProfesorDto: CreateProfesorDto) {
     await this.verificarUsuario(createProfesorDto.userId);
+    await this.verificarMateria(createProfesorDto.materiaId);
 
     try {
       return await this.prisma.profesor.create({
         data: createProfesorDto,
-        include: conUsuario,
+        include: incluir,
       });
     } catch (error) {
       if (esErrorDeDatoRepetido(error)) {
@@ -36,7 +40,7 @@ export class ProfesorService {
 
   findAll() {
     return this.prisma.profesor.findMany({
-      include: conUsuario,
+      include: incluir,
       orderBy: { id: 'asc' },
     });
   }
@@ -44,7 +48,7 @@ export class ProfesorService {
   async findOne(id: number) {
     const perfil = await this.prisma.profesor.findUnique({
       where: { id },
-      include: conUsuario,
+      include: incluir,
     });
 
     if (!perfil) {
@@ -59,17 +63,21 @@ export class ProfesorService {
   async update(id: number, updateProfesorDto: UpdateProfesorDto) {
     await this.findOne(id);
 
+    if (updateProfesorDto.materiaId) {
+      await this.verificarMateria(updateProfesorDto.materiaId);
+    }
+
     return this.prisma.profesor.update({
       where: { id },
       data: updateProfesorDto,
-      include: conUsuario,
+      include: incluir,
     });
   }
 
   async remove(id: number) {
     await this.findOne(id);
 
-    return this.prisma.profesor.delete({ where: { id }, include: conUsuario });
+    return this.prisma.profesor.delete({ where: { id }, include: incluir });
   }
 
   // Antes de crear el perfil: el usuario tiene que existir, tener rol profesor
@@ -93,6 +101,19 @@ export class ProfesorService {
     if (usuario.profesor) {
       throw new ConflictException(
         'Este usuario ya tiene un perfil de profesor.',
+      );
+    }
+  }
+
+  // La materia que elige el profesor tiene que existir.
+  private async verificarMateria(materiaId: number) {
+    const materia = await this.prisma.materia.findUnique({
+      where: { id: materiaId },
+    });
+
+    if (!materia) {
+      throw new NotFoundException(
+        `No existe una materia con el id ${materiaId}.`,
       );
     }
   }

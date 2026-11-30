@@ -6,7 +6,7 @@ import { ProfesorModule } from '../profesor/profesor.module.js';
 import { AlumnoModule } from '../alumno/alumno.module.js';
 import { UsersModule } from '../users/users.module.js';
 import { AuthModule } from '../auth/auth.module.js';
-import { PrincipalModule } from '../principal/principal.module.js';
+import { MateriaModule } from '../materia/materia.module.js';
 import { PrismaModule } from '../prisma/prisma.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
@@ -26,7 +26,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     AlumnoModule,
     UsersModule,
     AuthModule,
-    PrincipalModule,
+    MateriaModule,
   ],
   controllers: [AppController],
   providers: [AppService],
