@@ -48,7 +48,7 @@ model Alumno {
   id          Int       @id @default(autoincrement())
   nivel       Nivel
   modalidad   Modalidad
-  materias    String[]  @default([])
+  materias    Materia[]
   descripcion String?   @db.VarChar(500)
   userId      Int       @unique
   user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -58,17 +58,30 @@ model Alumno {
 
 model Profesor {
   id          Int         @id @default(autoincrement())
-  materia     String
   nivel       Nivel
   precio      Decimal     @db.Decimal(10, 2)
-  modalidades Modalidad[]
+  modalidad   Modalidad
   formacion   String?
   experiencia Int?
   horarios    String?
   zona        String?
   descripcion String?     @db.VarChar(500)
+  materiaId   Int
+  materia     Materia     @relation(fields: [materiaId], references: [id])
   userId      Int         @unique
   user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
   createdAt   DateTime    @default(now())
   updatedAt   DateTime    @updatedAt
+}
+
+// Cada materia puede tener muchos profesores y muchos alumnos.
+// La relación con alumno es de muchos a muchos: Prisma crea sola la tabla intermedia.
+model Materia {
+  id          Int        @id @default(autoincrement())
+  nombre      String     @unique
+  descripcion String?    @db.VarChar(500)
+  profesores  Profesor[]
+  alumnos     Alumno[]
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
 }

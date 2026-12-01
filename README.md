@@ -77,20 +77,27 @@ La API queda disponible en `http://localhost:4000`.
 | PATCH | `/profesor/:id` | Edita un profesor |
 | DELETE | `/profesor/:id` | Borra un profesor |
 
-### principal
+### materia
 | Método | Ruta | Qué hace |
 |---|---|---|
-| GET | `/principal?materia=...&zona=...` | Busca profesores por materia y zona (la zona es opcional) |
+| POST | `/materia` | Crea una materia |
+| GET | `/materia` | Lista las materias |
+| GET | `/materia/:id` | Busca una materia por id, con los profesores que la dan |
+| PATCH | `/materia/:id` | Edita una materia |
+| DELETE | `/materia/:id` | Borra una materia (si no tiene profesores) |
 
 ## Base de datos
 
-Tiene tres tablas:
+Está normalizada hasta la tercera forma normal (3FN). Tiene cuatro tablas:
 
 - **User**: los datos de cada usuario (nombre, DNI, email, teléfono, ciudad, contraseña y rol).
-- **Alumno**: el perfil del alumno (nivel, modalidad, materias y descripción).
-- **Profesor**: el perfil del profesor (materia, nivel, precio, modalidades, formación, experiencia, horarios, zona y descripción).
+- **Alumno**: el perfil del alumno (nivel, modalidad y descripción).
+- **Profesor**: el perfil del profesor (nivel, precio, modalidad, formación, experiencia, horarios, zona y descripción).
+- **Materia**: las materias de la app (nombre y descripción).
 
 Cada usuario tiene un solo perfil, de alumno o de profesor según su rol. El perfil se conecta con su usuario por el campo `userId`, y si se borra el usuario también se borra su perfil.
+
+Cada profesor da una materia, que se conecta por el campo `materiaId`. Un alumno puede necesitar varias materias y una materia puede tener varios alumnos: esa relación se guarda en una tabla intermedia.
 
 ## Validaciones y seguridad
 

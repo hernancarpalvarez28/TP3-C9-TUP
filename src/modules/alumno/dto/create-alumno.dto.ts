@@ -26,10 +26,14 @@ export class CreateAlumnoDto {
   })
   modalidad: Modalidad;
 
+  // ids de las materias que necesita (tienen que existir en la tabla Materia)
   @IsOptional()
   @IsArray({ message: 'Las materias tienen que enviarse como una lista' })
-  @IsString({ each: true, message: 'Cada materia tiene que ser un texto' })
-  materias?: string[];
+  @IsInt({
+    each: true,
+    message: 'Cada materia tiene que ser un id (número entero)',
+  })
+  materiaIds?: number[];
 
   @IsOptional()
   @IsString({ message: 'La descripción tiene que ser un texto' })
